@@ -1,0 +1,66 @@
+RELAY - HTTP Request Proxy
+
+OVERVIEW
+Relay is a simple HTTP proxy server that forwards incoming requests to a configured
+base URL while preserving the HTTP method, request body, and optionally adding custom
+headers from configuration.
+
+INSTALLATION
+To install relay, use go install:
+
+	go install github.com/joshuayildiz/relay@latest
+
+USAGE
+Create a configuration file with your base URL and optional headers, then run relay
+with the -c flag pointing to your config file:
+
+	relay -c config.json
+
+The server will start listening on 0.0.0.0:8787 by default.
+
+CONFIGURATION
+The configuration file must be JSON with the following structure:
+
+	{
+	  "baseURL": "https://example.com",
+	  "headers": {
+	    "Authorization": "Bearer token",
+	    "X-Custom-Header": "custom-value"
+	  }
+	}
+
+Fields:
+  baseURL (required) - The base URL to forward requests to. Must be a valid URL.
+  headers (optional) - A map of custom headers to add to each forwarded request.
+                       These headers override any incoming headers with the same name.
+
+EXAMPLE
+1. Create a configuration file named config.json:
+
+	{
+	  "baseURL": "https://api.example.com",
+	  "headers": {
+	    "Authorization": "Bearer secret-token",
+	    "X-Api-Version": "v2"
+	  }
+	}
+
+2. Run relay:
+
+	relay -c config.json
+
+3. Send a request to the relay server:
+
+	curl -X POST http://localhost:8787/users \
+	  -H "Content-Type: application/json" \
+	  -d '{"name": "John"}'
+
+This request will be forwarded to https://api.example.com/users with the configured
+headers added, and the response will be returned as-is.
+
+ERROR HANDLING
+- If the -c flag is not provided, the program will exit with an error.
+- If the config file cannot be read, the program will exit with an error.
+- If the config file is not valid JSON, the program will exit with an error.
+- If the baseURL in the config is not a valid URL, the program will exit with an error.
+- If the upstream request fails, a 502 Bad Gateway error is returned.
